@@ -30,5 +30,27 @@ export default {
     "today": "Today",
     "yesterday": "Yesterday",
     "tomorrow": "Tomorrow"
+  },
+  "consultationFields": {
+    "chiefComplaint": "Chief Complaint",
+    "reviewOfSystems": "Review of Systems",
+    "pastMedicalHistory": "Past Medical History",
+    "diagnosis": "Diagnosis",
+    "labTests": "Lab Tests",
+    "prescriptions": "Prescriptions",
+    "safetyNetting": "Safety Netting",
+    "followUp": "Follow-up",
+    "additionalNotes": "Additional Notes"
+  },
+  "consultationCall": {
+    "phoneCall": "Phone Call",
+    "patientAnswered": "Patient answered the phone",
+    "patientDidNotAnswer": "Patient did not answer the phone",
+    "clinicianDidNotCall": "Clinician did not call the patient",
+    "safeLocationConfirmed": "Patient has confirmed that they are in a safe, private location where they can discuss their medical concerns freely without being overheard",
+    "patientIs": "Patient is {{name}}, born {{date}}",
+    "submit": "Submit",
+    "submitting": "Submitting...",
+    "submitError": "Failed to create call. Please try again."
   }
 };
