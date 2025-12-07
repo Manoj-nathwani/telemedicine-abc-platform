@@ -3,7 +3,7 @@
   "type": "module",
   "scripts": {
     "dev": "clear && wasp start",
-    "setup": "./scripts/setup.sh",
+    "setup": "clear && ./scripts/setup.sh",
     "build": "npm run lint && wasp build",
     "lint": "npx eslint src/",
     "lint:fix": "npx eslint src/ --fix",
@@ -12,7 +12,7 @@
     "db:seed": "wasp db seed",
     "db:migrate": "wasp db migrate-dev && npm run generate:audit-types",
     "db:studio": "wasp db studio",
-    "test": "vitest run tests/integration --config vitest.config.integration.ts",
+    "test": "clear && vitest run tests/integration --config vitest.config.integration.ts",
     "deploy:server": "./scripts/deploy-server.sh",
     "deploy:client": "./scripts/deploy-client.sh",
     "deploy:reset-job": "./scripts/deploy-reset-job.sh",
