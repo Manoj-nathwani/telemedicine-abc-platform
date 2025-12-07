@@ -11,7 +11,7 @@
  *   - PostgreSQL DateTime columns store in UTC by default (not configurable)
  *   - Prisma/Wasp expect UTC and handle conversion automatically
  *   - JavaScript Date objects are UTC internally
- * - 🌐 Frontend: LOCKED to configured timezone (Africa/Kinshasa) for ALL user-facing operations
+ * - 🌐 Frontend: LOCKED to configured timezone (set in constants.ts) for ALL user-facing operations
  *   - Display: All formatting uses timeZone: TIMEZONE (configured in constants.ts)
  *   - Input: All date strings interpreted as if in configured timezone
  *   - Comparisons: All day comparisons use timezone-aware functions
@@ -50,7 +50,7 @@ import { i18nInstance } from '../translations/i18n';
 import { fromZonedTime } from 'date-fns-tz';
 
 /**
- * Format a Date object for display in configured timezone (Africa/Kinshasa)
+ * Format a Date object for display in configured timezone (set in constants.ts)
  * @param date - Date object (stored in UTC)
  * @param options - Intl.DateTimeFormatOptions (timeZone is automatically set to configured timezone)
  * @returns Formatted date string in configured timezone
@@ -71,12 +71,12 @@ export const format = (date: Date, options: Intl.DateTimeFormatOptions = {}) => 
 
 /**
  * Parse date string (YYYY-MM-DD) and time string (HH:MM) into UTC Date object
- * Interprets input as wall-clock time in configured timezone (Africa/Kinshasa)
+ * Interprets input as wall-clock time in configured timezone (set in constants.ts)
  * @param date - Date string in YYYY-MM-DD format
  * @param time - Time string in HH:MM format
  * @returns Date object in UTC
  * @example
- * fromDateTime('2025-11-10', '14:30') // Returns UTC Date for 14:30 in Africa/Kinshasa
+ * fromDateTime('2025-11-10', '14:30') // Returns UTC Date for 14:30 in configured timezone
  */
 export const fromDateTime = (date: string, time: string) => {
   const [y, m, d] = date.split('-').map(Number);
@@ -89,7 +89,7 @@ export const fromDateTime = (date: string, time: string) => {
  * @param date - Date string in YYYY-MM-DD format
  * @returns Date object in UTC representing midnight in configured timezone
  * @example
- * fromDate('2025-11-10') // Returns UTC Date for 00:00 on Nov 10 in Africa/Kinshasa
+ * fromDate('2025-11-10') // Returns UTC Date for 00:00 on Nov 10 in configured timezone
  */
 export const fromDate = (date: string) => fromDateTime(date, '00:00');
 
@@ -100,7 +100,7 @@ export const fromDate = (date: string) => fromDateTime(date, '00:00');
  * @param dateString - Date string to parse
  * @returns Date object in UTC
  * @example
- * parse('2025-11-10') // Returns UTC Date for midnight Nov 10 in Africa/Kinshasa
+ * parse('2025-11-10') // Returns UTC Date for midnight Nov 10 in configured timezone
  * parse('2025-11-10T14:30:00Z') // Returns UTC Date from ISO string
  */
 export const parse = (dateString: string) => {
