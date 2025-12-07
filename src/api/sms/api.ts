@@ -4,6 +4,27 @@ import { z } from 'zod';
 import { validateApiKey } from '../../utils/api';
 import { SMS_SERVICE_USER } from '../../constants';
 
+// Helper to get SMS service user ID (looks up by name)
+async function getSmsServiceUserId(context: any): Promise<number> {
+  const smsUser = await context.entities.User.findFirst({
+    where: { name: SMS_SERVICE_USER.name }
+  });
+  
+  if (!smsUser) {
+    // List all users for debugging
+    const allUsers = await context.entities.User.findMany({
+      select: { id: true, name: true, role: true }
+    });
+    const userNames = allUsers.map((u: { name: string }) => `"${u.name}"`).join(', ');
+    throw new Error(
+      `SMS Service user not found. Looking for "${SMS_SERVICE_USER.name}". ` +
+      `Available users: [${userNames}]. Please run database seeds.`
+    );
+  }
+  
+  return smsUser.id;
+}
+
 // Zod schema for SMS message validation
 const SmsMessageSchema = z.object({
   sender: z.string().min(1, 'Sender is required'),
@@ -50,12 +71,15 @@ export const createSmsMessagesApiHandler = async (req: any, res: any, context: a
       };
     });
 
+    // Get SMS service user ID for audit logging
+    const smsServiceUserId = await getSmsServiceUserId(context);
+
     // Create all messages and consultation requests sequentially
     for (const message of processedMessages) {
       // 1. Create SMS message
       await context.entities.SmsMessage.create({
         data: message,
-        __auditUserId: SMS_SERVICE_USER.id
+        __auditUserId: smsServiceUserId
       });
 
       // 2. Create consultation request
@@ -64,7 +88,7 @@ export const createSmsMessagesApiHandler = async (req: any, res: any, context: a
           phoneNumber: message.phoneNumber,
           description: message.body
         },
-        __auditUserId: SMS_SERVICE_USER.id
+        __auditUserId: smsServiceUserId
       });
     }
 
@@ -78,7 +102,11 @@ export const createSmsMessagesApiHandler = async (req: any, res: any, context: a
       res.status(400).json({ error: `Validation error: ${errorMessage}` });
     } else {
       console.error('SMS API Error:', error);
-      res.status(500).json({ error: 'Internal server error' });
+      // Include error message in response for debugging (only in non-production)
+      const errorMessage = process.env.NODE_ENV !== 'production' 
+        ? (error.message || 'Internal server error')
+        : 'Internal server error';
+      res.status(500).json({ error: errorMessage });
     }
   }
 };
@@ -124,6 +152,9 @@ export const markOutgoingMessageAsSentApiHandler = async (req: any, res: any, co
       throw new HttpError(404, 'Outgoing message not found');
     }
 
+    // Get SMS service user ID for audit logging
+    const smsServiceUserId = await getSmsServiceUserId(context);
+
     // Only create SmsMessage if the message was sent successfully
     if (success) {
       // Create the actual SmsMessage that was sent (received/handled by SMS_SERVICE_USER)
@@ -134,7 +165,7 @@ export const markOutgoingMessageAsSentApiHandler = async (req: any, res: any, co
           direction: 'outgoing',
           createdAt: now() // When it was actually sent
         },
-        __auditUserId: SMS_SERVICE_USER.id
+        __auditUserId: smsServiceUserId
       });
 
       // Link the OutgoingSmsMessage to the sent SmsMessage
@@ -144,14 +175,14 @@ export const markOutgoingMessageAsSentApiHandler = async (req: any, res: any, co
           sentMessageId: sentMessage.id,
           success: true
         },
-        __auditUserId: SMS_SERVICE_USER.id
+        __auditUserId: smsServiceUserId
       });
     } else {
       // Mark as failed
       await context.entities.OutgoingSmsMessage.update({
         where: { id },
         data: { success: false },
-        __auditUserId: SMS_SERVICE_USER.id
+        __auditUserId: smsServiceUserId
       });
     }
 

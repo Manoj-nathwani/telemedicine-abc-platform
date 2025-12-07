@@ -342,10 +342,16 @@ describe('Edge Cases & Error Handling Tests', () => {
     it('should reject accepting request without available slots', async () => {
       // Don't create any slots
       const messages = createSmsMessages(1, 6200);
-      await sendSmsMessages(messages, process.env.SMS_API_KEY);
+      const smsResponse = await sendSmsMessages(messages, process.env.SMS_API_KEY);
+      if (smsResponse.status !== 200) {
+        throw new Error(`SMS API failed: ${smsResponse.status} - ${JSON.stringify(smsResponse.body)}`);
+      }
 
       const pendingResponse = await waspOp('get-consultation-requests', { status: 'pending' }, seededAdminSessionId);
       const request = pendingResponse.body.json.find((r) => r.phoneNumber === messages[0].sender);
+      if (!request) {
+        throw new Error(`Consultation request not found for phone ${messages[0].sender}. Available requests: ${JSON.stringify(pendingResponse.body.json.map(r => r.phoneNumber))}`);
+      }
 
       // Get template from config
       const configResponse = await waspOp('get-config', {}, seededAdminSessionId);

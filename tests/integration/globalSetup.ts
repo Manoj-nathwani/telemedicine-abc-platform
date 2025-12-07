@@ -9,6 +9,31 @@ import { seedConfig } from '../../src/seeds.js';
 import dotenv from 'dotenv';
 
 /**
+ * Ensure system users exist (called after cleanup to ensure they persist)
+ */
+async function ensureSystemUsers(prisma: any) {
+  // Check if SMS Service user exists, create if not
+  const smsUser = await prisma.user.findUnique({ where: { id: 2 } });
+  if (!smsUser || smsUser.name !== 'SMS Service') {
+    await prisma.$executeRaw`
+      INSERT INTO "User" (id, name, role, "createdAt")
+      VALUES (2, 'SMS Service', 'system', NOW())
+      ON CONFLICT (id) DO UPDATE SET name = 'SMS Service', role = 'system'
+    `;
+  }
+  
+  // Check if System user exists, create if not
+  const systemUser = await prisma.user.findUnique({ where: { id: 1 } });
+  if (!systemUser || systemUser.name !== 'System') {
+    await prisma.$executeRaw`
+      INSERT INTO "User" (id, name, role, "createdAt")
+      VALUES (1, 'System', 'system', NOW())
+      ON CONFLICT (id) DO UPDATE SET name = 'System', role = 'system'
+    `;
+  }
+}
+
+/**
  * Clean test data between tests (afterEach)
  * Keeps users and audit events, deletes everything else
  */
@@ -23,6 +48,9 @@ export async function cleanupTestData() {
     await prisma.slot.deleteMany({});
     await prisma.smsMessage.deleteMany({});
     await prisma.patient.deleteMany({});
+    
+    // Ensure system users exist after cleanup
+    await ensureSystemUsers(prisma);
   } finally {
     await prisma.$disconnect();
   }
@@ -62,16 +90,26 @@ export default async function globalSetup() {
     await prisma.auth.deleteMany({});
 
     // Create system users with hardcoded IDs (using raw SQL to bypass audit enforcement)
+    // Insert them with correct names (users were already deleted above)
     await prisma.$executeRaw`
       INSERT INTO "User" (id, name, role, "createdAt")
       VALUES (1, 'System', 'system', NOW())
-      ON CONFLICT (id) DO NOTHING
     `;
     await prisma.$executeRaw`
       INSERT INTO "User" (id, name, role, "createdAt")
-      VALUES (2, 'SmsService', 'system', NOW())
-      ON CONFLICT (id) DO NOTHING
+      VALUES (2, 'SMS Service', 'system', NOW())
     `;
+    
+    // Verify users were created correctly
+    const systemUser = await prisma.user.findUnique({ where: { id: 1 } });
+    const smsUser = await prisma.user.findUnique({ where: { id: 2 } });
+    if (!systemUser || systemUser.name !== 'System') {
+      throw new Error(`Failed to create System user. Found: ${systemUser?.name || 'null'}`);
+    }
+    if (!smsUser || smsUser.name !== 'SMS Service') {
+      throw new Error(`Failed to create SMS Service user. Found: ${smsUser?.name || 'null'}`);
+    }
+    console.log('✅ Created system users: System and SMS Service');
 
     // Create admin via raw SQL (tests use raw Prisma, can't use __auditUserId)
     const adminEmail = process.env.ADMIN_EMAIL;

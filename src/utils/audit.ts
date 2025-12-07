@@ -42,7 +42,7 @@ export function validateAuditUserId(model: string, operation: string, userId: an
   if (userId === undefined || userId === null || userId === 0) {
     throw new Error(
       `__auditUserId is required for ${model}.${operation}() operation. ` +
-      `Use context.user.id for user operations, or SMS_SERVICE_USER.id for SMS API.`
+      `Use context.user.id for user operations, or look up SMS_SERVICE_USER by name for SMS API.`
     );
   }
 }

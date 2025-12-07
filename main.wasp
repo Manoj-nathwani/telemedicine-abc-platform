@@ -2,7 +2,7 @@ app telemedicineAbc {
   wasp: {
     version: "^0.18.0"
   },
-  title: "Allô Munganga",
+  title: "AkhamaeCare",
   
   head: [
     "<link rel='stylesheet' href='/bootstrap-icons.css'>",
@@ -206,7 +206,7 @@ api healthCheckApi {
 api createSmsMessagesApi {
   fn: import { createSmsMessagesApiHandler } from "@src/api/sms/api",
   httpRoute: (POST, "/api/sms/messages"),
-  entities: [SmsMessage, ConsultationRequest]
+  entities: [SmsMessage, ConsultationRequest, User]
 }
 
 // SMS API - Outgoing messages to external SMS service
@@ -219,7 +219,7 @@ api getOutgoingMessagesApi {
 api markOutgoingMessageAsSentApi {
   fn: import { markOutgoingMessageAsSentApiHandler } from "@src/api/sms/api",
   httpRoute: (POST, "/api/sms/outgoing-message"),
-  entities: [OutgoingSmsMessage, SmsMessage]
+  entities: [OutgoingSmsMessage, SmsMessage, User]
 }
 
 route UserManagementRoute { path: "/admin/users", to: UserManagementPage }

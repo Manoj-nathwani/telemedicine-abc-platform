@@ -20,7 +20,7 @@ import {
   toConsultationCallStatus
 } from './types';
 import { throwIfNotAuthenticated, throwIfNotAdmin } from '../utils/auth/server';
-import { generateFakeConsultationRequest } from '../seeds';
+import { generateFakeConsultationRequest } from '../utils/fixtures';
 
 type CreateConsultationRequestArgs = {
   phoneNumber: string;
